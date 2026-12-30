@@ -167,7 +167,13 @@ final class Gameplay implements Disposable {
    * repeat, it counts as pressed again every frame.
    */
   private MovingDirection whileHeld(MovingDirection direction) {
-    return direction != null && Gdx.input.isKeyPressed(lastKey) ? direction : null;
+    boolean held = Gdx.input.isKeyPressed(lastKey) || game.touchControls.isHeld(lastKey);
+    return direction != null && held ? direction : null;
+  }
+
+  /** Whether the game waits for a key to go on. */
+  boolean isWaiting() {
+    return phase == Phase.PAUSED || phase == Phase.LEVEL_START || phase == Phase.GAME_OVER_PROMPT;
   }
 
   // --- Time ---

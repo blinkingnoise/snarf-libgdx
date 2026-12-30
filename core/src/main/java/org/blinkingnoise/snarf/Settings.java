@@ -104,6 +104,16 @@ public final class Settings {
     save();
   }
 
+  /** The key that moves the man that way. */
+  int moveKey(MovingDirection direction) {
+    return gameKeys[direction.ordinal()];
+  }
+
+  /** The key that fires that way. */
+  int fireKey(MovingDirection direction) {
+    return gameKeys[FIRE + direction.ordinal()];
+  }
+
   /** The way a key moves the man, or null. */
   MovingDirection moveDirection(int keycode) {
     return direction(keycode, 0);

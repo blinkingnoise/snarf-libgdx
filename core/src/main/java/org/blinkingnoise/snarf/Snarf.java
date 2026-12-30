@@ -1,11 +1,13 @@
 package org.blinkingnoise.snarf;
 
+import com.badlogic.gdx.Application;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.HdpiUtils;
 import com.badlogic.gdx.utils.ScreenUtils;
 
 import java.io.File;
@@ -27,10 +29,13 @@ public class Snarf extends Game {
   HighScores highScores;
   PcSpeaker speaker;
   Settings settings;
+  TouchControls touchControls;
 
   // What changeScreen() was asked for, otherwise null.
   private Supplier<Screen> nextScreen;
   private boolean oldScreenKept;
+  // Whether the last touch or click was one of a finger.
+  private boolean touchscreenUsed;
 
   /** @param fileChooser the platform's windows to choose files */
   public Snarf(FileChooser fileChooser) {
@@ -50,7 +55,30 @@ public class Snarf extends Game {
     // status line and 1 below it for the bottom bar.
     viewport = new EgaViewport(41, 23, -1);
 
+    touchscreenUsed |= Gdx.app.getType() == Application.ApplicationType.Android;
+    touchControls = new TouchControls(this, touchscreenUsed);
+
     setScreen(new MainMenuScreen(this));
+  }
+
+  /**
+   * libGDX doesn't tell a finger from a mouse button, so the platform does,
+   * before each touch or click. Set before the start, the device has only a
+   * touchscreen.
+   */
+  public void setTouchscreenUsed(boolean used) {
+    touchscreenUsed = used;
+  }
+
+  boolean isTouchscreenUsed() {
+    return touchscreenUsed;
+  }
+
+  /** Without buttons for the touchscreen, unless the screen asks for some when it is shown. */
+  @Override
+  public void setScreen(Screen screen) {
+    touchControls.setPanel(TouchControls.Panel.NONE);
+    super.setScreen(screen);
   }
 
   /**
@@ -88,6 +116,8 @@ public class Snarf extends Game {
     batch.begin();
     super.render();
     batch.end();
+    HdpiUtils.glViewport(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+    touchControls.draw(batch);
     if (nextScreen != null) {
       Screen old = getScreen();
       speaker.silence();
@@ -101,7 +131,7 @@ public class Snarf extends Game {
 
   @Override
   public void resize(int width, int height) {
-    viewport.update(width, height, true);
+    touchControls.resize(width, height);
   }
 
   /**

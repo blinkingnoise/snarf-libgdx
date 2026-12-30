@@ -32,11 +32,25 @@ public class GameScreen extends ScreenAdapter {
   // Asks for the name once the game is over, if there is a new high score.
   private NameEntry nameEntry;
 
+  // The buttons for the touchscreen do the same as the keys.
+  private final TouchControls.KeyTarget touchKeys = new TouchControls.KeyTarget() {
+    @Override
+    public void key(int keycode) {
+      onKeyDown(keycode);
+    }
+
+    @Override
+    public void typed(char character) {
+      onKeyTyped(character);
+    }
+  };
+
   // Key presses as events, like the original's keyboard buffer.
   private final InputAdapter keyHandler = new InputAdapter() {
     @Override
     public boolean keyDown(int keycode) {
       if (!MODIFIER_KEYS.contains(keycode)) {
+        game.touchControls.keyboardUsed();
         onKeyDown(keycode);
       }
       return true;
@@ -44,12 +58,34 @@ public class GameScreen extends ScreenAdapter {
 
     @Override
     public boolean keyTyped(char character) {
-      if (nameEntry != null) {
-        nameEntry.keyTyped(character);
-      } else {
-        play.keyTyped(character);
+      onKeyTyped(character);
+      return true;
+    }
+
+    @Override
+    public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+      boolean taken = game.touchControls.touchDown(screenX, screenY, pointer, touchKeys);
+      if (!taken && game.touchControls.isVisible() && nameEntry == null && play.isWaiting()) {
+        onKeyDown(TouchControls.ANY_KEY);
       }
       return true;
+    }
+
+    @Override
+    public boolean touchDragged(int screenX, int screenY, int pointer) {
+      game.touchControls.touchDragged(screenX, screenY, pointer, touchKeys);
+      return true;
+    }
+
+    @Override
+    public boolean touchUp(int screenX, int screenY, int pointer, int button) {
+      game.touchControls.touchUp(pointer);
+      return true;
+    }
+
+    @Override
+    public boolean touchCancelled(int screenX, int screenY, int pointer, int button) {
+      return touchUp(screenX, screenY, pointer, button);
     }
   };
 
@@ -86,6 +122,14 @@ public class GameScreen extends ScreenAdapter {
     }
   }
 
+  private void onKeyTyped(char character) {
+    if (nameEntry != null) {
+      nameEntry.keyTyped(character);
+    } else {
+      play.keyTyped(character);
+    }
+  }
+
   /** Back to where the game was started from. */
   private void leave() {
     game.changeScreen(() -> editor != null ? editor : new MainMenuScreen(game), false);
@@ -106,6 +150,7 @@ public class GameScreen extends ScreenAdapter {
     HighScores.Entry entry = editor != null ? null : game.highScores.insert(play.score);
     if (entry != null) {
       nameEntry = new NameEntry(entry, game.speaker);
+      game.touchControls.setPanel(TouchControls.Panel.NAME);
     } else {
       leave();
     }
@@ -165,7 +210,7 @@ public class GameScreen extends ScreenAdapter {
    * bottom bar: colour 15 on colour 9.
    */
   private void drawPressAKey(Batch batch) {
-    String prompt = "...press a key...";
+    String prompt = game.touchControls.isVisible() ? "...touch to go on..." : "...press a key...";
     float x = (41 * Snarf.TILE_SIZE - game.painter.width(prompt)) / 2;
     game.painter.text(batch, prompt, x, StatusLine.BOTTOM_BAR_Y_PX + 4, Ega.slot(15), Ega.slot(9));
   }
@@ -175,6 +220,7 @@ public class GameScreen extends ScreenAdapter {
   @Override
   public void show() {
     Gdx.input.setInputProcessor(keyHandler);
+    game.touchControls.setPanel(TouchControls.Panel.GAME);
   }
 
   @Override

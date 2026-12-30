@@ -66,6 +66,10 @@ final class PcSpeaker implements Disposable {
     started.set(SILENCE);
   }
 
+  boolean isEnabled() {
+    return enabled;
+  }
+
   void toggleEnabled() {
     enabled = !enabled;
     silence();

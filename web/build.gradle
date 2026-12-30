@@ -23,13 +23,30 @@ gdxTeaVM {
   }
 }
 
-// The icon of the page, the same picture.
+// The icon of the page, the same picture, and what phones need: the page as wide as the screen, not
+// higher than what is visible of it, and no gestures of the browser.
 tasks.matching { it.name == 'gdx_teavm_web_js_build' }.configureEach {
   def page = layout.buildDirectory.file('dist/js/webapp/index.html')
   doLast {
     def html = page.get().asFile
     if (!html.text.contains('rel="icon"')) {
-      html.text = html.text.replace('</title>', '</title>\n        <link rel="icon" href="assets/snarf128.png">')
+      html.text = html.text
+        .replace('</title>', '''</title>
+        <link rel="icon" href="assets/snarf128.png">
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">''')
+        .replace('</style>', '''    html, body {
+                height: 100dvh;
+                overscroll-behavior: none;
+                touch-action: none;
+                user-select: none;
+                -webkit-user-select: none;
+                -webkit-touch-callout: none;
+            }
+            #canvas {
+                display: block;
+                touch-action: none;
+            }
+        </style>''')
     }
   }
 }

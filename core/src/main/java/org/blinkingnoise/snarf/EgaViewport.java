@@ -20,11 +20,25 @@ public class EgaViewport extends FitViewport {
   public static final float PIXEL_ASPECT = (640f / 350f) / (4f / 3f);
 
   private final float bottom;
+  // Screen pixels to keep free on the left and on the right, and below.
+  private int freeSides;
+  private int freeBottom;
 
   /** Shows x from 0 to worldWidth and y from bottom to bottom + worldHeight. */
   public EgaViewport(float worldWidth, float worldHeight, float bottom) {
     super(worldWidth, worldHeight);
     this.bottom = bottom;
+  }
+
+  /** Keeps room for something else on the screen, from the next update on: on both sides, and below. */
+  void reserve(int sides, int below) {
+    freeSides = sides;
+    freeBottom = below;
+  }
+
+  /** The width of the visible area on the screen by its height. */
+  float aspectRatio() {
+    return getWorldWidth() / (getWorldHeight() * PIXEL_ASPECT);
   }
 
   @Override
@@ -38,10 +52,12 @@ public class EgaViewport extends FitViewport {
 
   @Override
   public void update(int screenWidth, int screenHeight, boolean centerCamera) {
-    Vector2 scaled = Scaling.fit.apply(getWorldWidth(), getWorldHeight() * PIXEL_ASPECT, screenWidth, screenHeight);
+    Vector2 scaled = Scaling.fit.apply(getWorldWidth(), getWorldHeight() * PIXEL_ASPECT,
+      screenWidth - 2 * freeSides, screenHeight - freeBottom);
     int viewportWidth = Math.round(scaled.x);
     int viewportHeight = Math.round(scaled.y);
-    setScreenBounds((screenWidth - viewportWidth) / 2, (screenHeight - viewportHeight) / 2, viewportWidth, viewportHeight);
+    setScreenBounds((screenWidth - viewportWidth) / 2, freeBottom + (screenHeight - freeBottom - viewportHeight) / 2,
+      viewportWidth, viewportHeight);
     apply(centerCamera);
   }
 }
