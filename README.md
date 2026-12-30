@@ -32,6 +32,11 @@ Start it with `./gradlew lwjgl3:run`, or [in the browser](#in-the-browser).
 | Esc           | end the game                                 | quit                                |
 | any other key | stop                                         | start (or click)                    |
 
+On a touchscreen there are buttons beside or below the maze: arrows to move, with a stop button in the
+middle, and arrows to shoot, which keep shooting while they are held. A finger can slide from one
+arrow to the next. The buttons appear with the first touch, on phones and tablets right away, and go
+when a key is pressed. The level editor needs a mouse and a keyboard.
+
 „The levels, yours included, are played in the order of their numbers. New ones get a number from 21 on unless you
 choose another. After the last one comes the first again.
 
