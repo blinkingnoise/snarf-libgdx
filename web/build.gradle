@@ -1,0 +1,35 @@
+plugins {
+  // Turns the compiled game into JavaScript, with TeaVM. It is made for one version of libGDX, so
+  // gdxTeaVMVersion and gdxVersion belong together.
+  id 'com.github.xpenatan.gdx-teavm' version "$gdxTeaVMVersion"
+}
+
+eclipse.project.name = appName + '-web'
+
+dependencies {
+  implementation project(':core')
+}
+
+// The Snarf that is shown while the game loads.
+sourceSets.main.resources.srcDirs += [ rootProject.file('lwjgl3/src/main/resources') ]
+
+gdxTeaVM {
+  assets(rootProject.file('assets'))
+
+  js {
+    mainClass = 'org.blinkingnoise.snarf.web.WebLauncher'
+    htmlTitle = 'Snarf'
+    logoPath = 'snarf128.png'
+  }
+}
+
+// The icon of the page, the same picture.
+tasks.matching { it.name == 'gdx_teavm_web_js_build' }.configureEach {
+  def page = layout.buildDirectory.file('dist/js/webapp/index.html')
+  doLast {
+    def html = page.get().asFile
+    if (!html.text.contains('rel="icon"')) {
+      html.text = html.text.replace('</title>', '</title>\n        <link rel="icon" href="assets/snarf128.png">')
+    }
+  }
+}
